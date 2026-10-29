@@ -40,7 +40,7 @@ function main {
         SKIP=0
         if [ ${#SEARCH[@]} -gt 0 ]; then
             for text in "${SEARCH[@]}" ; do
-                if ! echo "$NAME $TARGET" | grep -i -- "$text" > /dev/null ; then
+                if ! echo "$MODEL_NUMBER $NAME $TARGET" | grep -i -- "$text" > /dev/null ; then
                     SKIP=1
                 fi
             done
@@ -52,7 +52,7 @@ function main {
 
         # try to compile, track result, and rename compiled files
         if bin/build.sh "$TARGET" ; then
-            HEX_OUT="hex/$UI.$NAME.hex"
+            HEX_OUT="hex/$UI.m$MODEL_NUMBER.$NAME.hex"
             mv -f "ui/$UI/$UI".hex "$HEX_OUT"
             MD5=$(md5sum "$HEX_OUT" | cut -d ' ' -f 1)
             echo "  # $MD5"
