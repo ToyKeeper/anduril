@@ -60,13 +60,11 @@
 
 // 10 35 [60] 85 110
 #define SIMPLE_UI_FLOOR      10
-#define SIMPLE_UI_CEIL       110      // about ~12W
+#define SIMPLE_UI_CEIL       110  // about ~12W
 #define SIMPLE_UI_STEPS      5
 
 // don't blink mid-ramp
-#ifdef BLINK_AT_RAMP_MIDDLE
 #undef BLINK_AT_RAMP_MIDDLE
-#endif
 
 //***************************************
 //**       THERMAL SETTINGS            **

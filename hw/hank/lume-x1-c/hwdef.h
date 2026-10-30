@@ -81,7 +81,7 @@ enum channel_modes_e {
 // Boost and Amplifier Enable (PC1)
 #define BST_ENABLE_PIN   PIN1_bp
 #define BST_ENABLE_PORT  PORTC_OUT
-#define BST_ON_DELAY 8  // ms delay turning on the led after enable
+#define BST_ON_DELAY  8  // ms delay turning on the led after enable
 
 // Ultra Dynamic Range (UDR)
 /*
@@ -163,9 +163,9 @@ inline void hwdef_setup() {
     mcu_clock_speed();
 
     // set output pins
-    VPORTA.DIR = // PIN2_bm | PIN3_bm |  // aw2016
-                 PIN4_bm |  // aux button LED
-                 PIN5_bm | PIN6_bm | PIN7_bm;  // high/low/moon path
+    VPORTA.DIR = // PIN2_bm | PIN3_bm  // aw2016
+               | PIN4_bm  // aux button LED
+               | PIN5_bm | PIN6_bm | PIN7_bm;  // high/low/moon path
     VPORTC.DIR = PIN1_bm;  // boost enable
     VPORTD.DIR = PIN6_bm;  // DAC out
 
@@ -174,7 +174,7 @@ inline void hwdef_setup() {
     PORTA.PIN1CTRL = PORT_PULLUPEN_bm;  // none
     //PORTA.PIN2CTRL = PORT_PULLUPEN_bm;  // aw2016
     //PORTA.PIN3CTRL = PORT_PULLUPEN_bm;  // aw2016
-    //PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // AUX SW
+    //PORTA.PIN4CTRL = PORT_PULLUPEN_bm;  // button LED
     //PORTA.PIN5CTRL = PORT_PULLUPEN_bm;  // PATH3
     //PORTA.PIN6CTRL = PORT_PULLUPEN_bm;  // PATH2
     //PORTA.PIN7CTRL = PORT_PULLUPEN_bm;  // PATH1
@@ -186,7 +186,7 @@ inline void hwdef_setup() {
     //PORTD.PIN4CTRL = PORT_PULLUPEN_bm;  // ESW (100kR PULLUP)
     PORTD.PIN5CTRL = PORT_PULLUPEN_bm;  // none
     //PORTD.PIN6CTRL = PORT_PULLUPEN_bm;  // DAC OUT
-    PORTD.PIN7CTRL = PORT_PULLUPEN_bm;  // PWR BNK ENABLE
+    PORTD.PIN7CTRL = PORT_PULLUPEN_bm;  // powerbank enable
 
     // clear some pins we don't need for now or want to initialize as low
     PORTC_OUT &= ~(1 << PIN1_bp);   // ENABLE

@@ -67,8 +67,8 @@ void set_level_udr(uint8_t level) {
     if (! is_boost_currently_on) {
         // regulator is not on, enable regulator and add boot-up delay
         is_boost_currently_on = 1;
-        BST_ENABLE_PORT |= (1 << BST_ENABLE_PIN);   // turn on regulator and amplifier
-        delay_4ms(BST_ON_DELAY/4);                  // boot-up delay
+        BST_ENABLE_PORT |= (1 << BST_ENABLE_PIN);  // turn on regulator and amplifier
+        delay_4ms(BST_ON_DELAY/4);  // boot-up delay
     }
 
     // set the DAC
