@@ -84,6 +84,9 @@ uint8_t aw2016_next_ramp_row (uint8_t row, bool nopwm) {
 // set a color and brightness in "passive" auxrgb mode
 // power: 0b00BBGGRR
 void aw2016_set_auxrgb_power (uint8_t power) {
+    // skip if delays are currently collapsed
+    if (nice_delay_interrupt) return;
+
     if (aw2016_animation_running) {
         aw2016_init();
     }
