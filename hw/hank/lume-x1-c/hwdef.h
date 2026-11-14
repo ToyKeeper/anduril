@@ -163,7 +163,7 @@ inline void hwdef_setup() {
     mcu_clock_speed();
 
     // set output pins
-    VPORTA.DIR = // PIN2_bm | PIN3_bm  // aw2016
+    VPORTA.DIR = 0 // PIN2_bm | PIN3_bm  // aw2016
                | PIN4_bm  // aux button LED
                | PIN5_bm | PIN6_bm | PIN7_bm;  // high/low/moon path
     VPORTC.DIR = PIN1_bm;  // boost enable

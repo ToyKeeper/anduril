@@ -48,12 +48,13 @@
 #define HALFSPEED_LEVEL     20
 #define QUARTERSPEED_LEVEL  10
 
-#define DEFAULT_LEVEL  50
-#define MAX_1x7135     49
+#define DEFAULT_LEVEL  50  // highest "medium gear" level
+#define MAX_1x7135     50  // about 30 - 40 lm
 
 #define RAMP_SMOOTH_FLOOR    4    // raised at Hank's request
 #define RAMP_SMOOTH_CEIL     130
 
+// 10 30 [50] 70 90 110 130
 #define RAMP_DISCRETE_FLOOR  10
 #define RAMP_DISCRETE_CEIL   130
 #define RAMP_DISCRETE_STEPS  7
