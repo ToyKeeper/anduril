@@ -118,10 +118,9 @@ bool gradual_tick_main(uint8_t gt) {
     // TODO overall smoothness can be improved due to gt using linear
     // adjustments, but ramp table is non-linear.
 
-    // FIXME: handle fusion levels and changes between fusion and not
-
     // if Vref is the same, make gradual adjustments.
     // else, jump to the next ramp level and use set_level() to handle power paths.
+    // also handles fusion levels and changes between fusion and not
     // different gear = full adjustment
     PWM2_DATATYPE vref_next = PWM2_GET(gt);
     if (vref_next != DAC_VREF) return true;  // let parent set_level() for us

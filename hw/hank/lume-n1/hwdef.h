@@ -25,7 +25,7 @@
     - PA6 / PP3  - PATH2 - Low Range
     - PA7 / PP4  - PATH1 - Moon Range
     - PD4 / PP9  - E-Switch
-    - PD5 / PP10 - fusion enable
+    - PD5 / PP10 - linear "fusion" drive enable
     - PD6 / PP11 - DAC Out
     - PD7 / PP12 - Powerbank host enable (unused in Hank Lume N1)
 */

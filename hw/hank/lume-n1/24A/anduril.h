@@ -1,4 +1,4 @@
-// Hank Emisar/Noctigon Lume-N1 config options for Anduril
+// Hank Emisar/Noctigon Lume-N1 (24A) config options for Anduril
 // Copyright (C) 2018-2026 Selene ToyKeeper
 //               2021-2026 Loneoceans
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -18,10 +18,53 @@
 
 #define RAMP_SIZE 150
 
-// 150 levels Lume N1 24A:
-#define PWM1_LEVELS 1, 5, 24, 76, 185, 384, 711, 497, 796, 12, 18, 25, 35, 47, 62, 80, 102, 128, 158, 195, 237, 285, 340, 403, 475, 556, 646, 748, 860, 985, 460, 522, 591, 666, 748, 837, 934, 20, 23, 25, 28, 31, 34, 37, 41, 45, 49, 53, 58, 63, 68, 74, 80, 87, 93, 101, 108, 116, 125, 134, 144, 154, 164, 176, 187, 200, 213, 226, 241, 256, 271, 288, 305, 323, 342, 361, 382, 403, 425, 448, 472, 497, 523, 551, 579, 608, 639, 670, 703, 737, 773, 809, 847, 886, 927, 969, 1013, 433, 453, 472, 493, 514, 536, 558, 581, 605, 630, 656, 682, 709, 737, 766, 796, 826, 858, 890, 924, 958, 993, 1020, 260, 275, 290, 306, 322, 339, 357, 375, 394, 414, 434, 455, 477, 500, 524, 548, 573, 599, 626, 654, 683, 712, 743, 775, 807, 841, 876, 912, 948, 986
-// 150 levels Lume N1 24A:
-#define PWM2_LEVELS V10, V10, V10, V10, V10, V10, V10, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10
+// top level for each "gear": 3 5 / 38 50 / 51 N / N+1 150
+// (N varies per driver flavor, different power levels)
+// levels 1 to 50: copied from hank-lume-x1-c
+
+// levels 1 to 5:
+//   ./bin/level_calc.py 5.2 1 5 7135 100 0.01 0.1 --pwm 2500
+//   (with the last 2 values divided to fit)
+#define PWM1_LEVELS_LOW \
+         100, 359, 790, 588,1023
+#define PWM2_LEVELS_LOW \
+         V10, V10, V10, V25, V25
+
+// levels 6 to 50:
+//   ./bin/dac-scale.py 716 1023 $( ./bin/level_calc.py 4.55 1 145 7135 25 0.2 3000 --pwm 260000 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_MED \
+          17,  20,  24,  28,  33,  39,  46,  53,  62,  72,  83,  96, 110, 126, 144, 163, 185, 209, 235, 265, 296, 331, 369, 410, 455, 504, 556, 613, 674, 741, 812, 888, 970, \
+         433, 471, 512, 556, 603, 652, 705, 762, 821, 884, 951,1023
+#define PWM2_LEVELS_MED \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+
+// levels 51 to 120:
+//   ./bin/dac-scale.py -g 1 -d 1023 -m 1023 $( ./bin/level_calc.py 9 1 70 7135 26 30 1700 --pwm 2500 | grep PWM1 | cut -d : -f 2- )
+#define PWM1_LEVELS_HIGH \
+          25,  27,  30,  32,  35,  38,  42,  45,  49,  53,  58,  63,  68,  73,  79,  86,  92, 100, 108, 116, 125, 134, 144, 155, 166, 179, 191, 205, 220, 235, 252, 269, 288, 308, 329, 351, 374, 399, 425, 453, 482, 513, 546, 580, 617, 655, 696, 739, 784, 831, 882, 934, 990, \
+         429, 454, 481, 508, 538, 568, 600, 634, 670, 707, 746, 787, 830, 875, 922, 971,1023
+#define PWM2_LEVELS_HIGH \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, \
+         V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25, V25
+
+// levels 121 to 150:
+//   ./bin/level_calc.py 7 1 30 7135 270 1700 6912 --pwm 986
+#define PWM1_LEVELS_TURBO \
+         270, 284, 298, 313, 328, 344, 360, 378, 395, 414, 434, 454, 475, 497, 520, 543, 568, 593, 620, 647, 676, 706, 736, 768, 801, 836, 871, 908, 946, 986
+#define PWM2_LEVELS_TURBO \
+         V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10, V10
+
+#define PWM1_LEVELS \
+        PWM1_LEVELS_LOW, \
+        PWM1_LEVELS_MED, \
+        PWM1_LEVELS_HIGH, \
+        PWM1_LEVELS_TURBO
+#define PWM2_LEVELS \
+        PWM2_LEVELS_LOW, \
+        PWM2_LEVELS_MED, \
+        PWM2_LEVELS_HIGH, \
+        PWM2_LEVELS_TURBO
 
 // RGB aux ramp
 // ./bin/level_calc.py 1.6 1 150 7135 2 0.01 60 --pwm 255
@@ -29,26 +72,29 @@
         2,2,3,3,3,4,4,5,5,6,6,7,7,8,9,9,10,11,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25,26,27,28,29,30,31,33,34,35,36,38,39,40,42,43,44,46,47,48,50,51,53,54,56,57,59,60,62,63,65,67,68,70,72,73,75,77,78,80,82,84,85,87,89,91,93,94,96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126,128,130,132,134,136,138,140,143,145,147,149,151,154,156,158,160,163,165,167,170,172,174,177,179,181,184,186,188,191,193,196,198,201,203,206,208,211,213,216,218,221,223,226,228,231,234,236,239,242,244,247,250,252,255
 
 #define LED_PATH1_PIN_LEVEL_MIN   1
-#define LED_PATH2_PIN_LEVEL_MIN   10
-#define LED_PATH3_PIN_LEVEL_MIN   38
-#define LED_FUSION_LEVEL_MIN      121
+#define LED_PATH2_PIN_LEVEL_MIN   6
+#define LED_PATH3_PIN_LEVEL_MIN  51
+#define LED_FUSION_LEVEL_MIN    121
 
 #define HALFSPEED_LEVEL     20
 #define QUARTERSPEED_LEVEL  10
 
-#define DEFAULT_LEVEL  59  // about same as 1 AMC7135 ~1W
-#define MAX_1x7135     59  // about same as 1 AMC7135
+#define DEFAULT_LEVEL  50  // highest "medium gear" level
+#define MAX_1x7135     50  // about 30 - 40 lm
 
-#define RAMP_SMOOTH_FLOOR  7    // ~70uA 0.025lm, lvl 8 = ~120uA 0.045 lumens
-#define RAMP_SMOOTH_CEIL   120  // 6.0A output or about 18W
+#define RAMP_SMOOTH_FLOOR    4    // raised at Hank's request
+#define RAMP_SMOOTH_CEIL     130  // power varies per driver flavor
 
+// 10 30 [50] 70 90 110 130
 #define RAMP_DISCRETE_FLOOR  10
-#define RAMP_DISCRETE_CEIL   120
+#define RAMP_DISCRETE_CEIL   130
 #define RAMP_DISCRETE_STEPS  7
 
-#define SIMPLE_UI_FLOOR      12   // about 0.6mA - 0.22 lumens
-#define SIMPLE_UI_CEIL       109  // 4.0A output or about ~12W
-#define SIMPLE_UI_STEPS      5
+// same "steps" as advanced mode, but without the top step
+// 10 30 [50] 70 90 110
+#define SIMPLE_UI_FLOOR      10
+#define SIMPLE_UI_CEIL       110
+#define SIMPLE_UI_STEPS      6
 
 // don't blink mid-ramp
 #undef BLINK_AT_RAMP_MIDDLE
@@ -57,16 +103,15 @@
 //**       THERMAL SETTINGS            **
 //***************************************
 
-// stop panicking at ~10W (not sure of this numbers yet since it depends on the host..)
-#define THERM_FASTER_LEVEL  99  // about 10W for D4SV2 // 91
-#define MIN_THERM_STEPDOWN  73  // about 2.5W // 59
+// stop panicking at highest buck regulated level
+#define THERM_FASTER_LEVEL  (LED_FUSION_LEVEL_MIN-1)
+#define MIN_THERM_STEPDOWN  50
 
 //***************************************
 //**       AUX LEDs and MISC           **
 //***************************************
 
 #define BLINK_BRIGHTNESS (MAX_LEVEL/5)  // increase blink brightness from max/6
-//#define BLINK_ONCE_TIME 32              // increase from 10 to make brighter
 
 // this light has three aux LED channels: R, G, B
 // (and some builds tie these also to a RGB side button)
@@ -103,6 +148,6 @@
 // enable long-blink as negative sign
 #define USE_LONG_BLINK_FOR_NEGATIVE_SIGN
 
-// has a powerbank host function
+// has a powerbank host function ... maybe
 #define USE_POWERBANK_HOST_MODE
 
