@@ -24,15 +24,40 @@
 #
 
 def main(args):
+    # parse the command line
+    num_gears = 2
+    max_pwm = None
+    mcu_max_pwm = None
+    raw_pwm = []
+
+    for i in range(len(args)):
+        a = args[i]
+        try:
+            a2int = int(a)
+        except:
+            a2int = None
+        if a in ('-g', '--gears'):
+            i += 1
+            num_gears = int(args[i])
+        elif a in ('-d', '--dac'):
+            i += 1
+            max_pwm = int(args[i])
+        elif a in ('-m', '--mcu'):
+            i += 1
+            mcu_max_pwm = int(args[i])
+        elif ',' in a:
+            raw_pwm = [int(x) for x in a.split(',')]
+        elif a2int:
+            if max_pwm is None: max_pwm = a2int
+            elif mcu_max_pwm is None: mcu_max_pwm = a2int
+        else:
+            print('Unrecognized parameter:', a)
+            return
+        i += 1
+
     # determine highest value for ramp and MCU internal limit
-    max_pwm = 1023
-    mcu_max_pwm = 1023
-    if (len(args) > 1):
-        max_pwm = int(args[0])
-        del args[0]
-    if (len(args) > 1):
-        mcu_max_pwm = int(args[0])
-        del args[0]
+    if max_pwm is None: max_pwm = 1023
+    if mcu_max_pwm is None: mcu_max_pwm = 1023
 
     if mcu_max_pwm < 256:
         low_vref_name = 'V05'
@@ -48,7 +73,7 @@ def main(args):
     hi_vref_int = 2500
 
     # get desired brightness levels and set up vars
-    raw_pwm = [int(x) for x in args[0].split(',')]
+    #raw_pwm = [int(x) for x in args[0].split(',')]
     ratio = raw_pwm[-1] / float(hi_vref_int)
     cooked = [[]]
 
@@ -91,11 +116,19 @@ def main(args):
 
         #print(f'{phase}: {raw}: {cooked[-1][-1]}')
 
+    if phase != num_gears:
+        print('Error: detected different number of "gears" than specified')
+
     # "gear change" boundaries
     b1 =      len(cooked[0])
     b2 = b1 + len(cooked[1])
-    b3 = b2 + len(cooked[2])
-    b4 = b3 + len(cooked[3])
+    gearchangeFmt = '%i %i'
+    bounds = (b1, b2)
+    if (phase > 1):
+        b3 = b2 + len(cooked[2])
+        b4 = b3 + len(cooked[3])
+        gearchangeFmt = '%i %i / %i %i'
+        bounds = (b1, b2, b3, b4)
 
     #print(','.join(['%4i' % n for n in cooked]))
 
@@ -107,18 +140,20 @@ def main(args):
 
     lines = []
 
-    lines.append('// top level for each "gear": %i %i %i %i' % (b1, b2, b3, b4))
+    lines.append('// top level for each "gear": ' + gearchangeFmt % bounds)
 
     lines.append('#define PWM1_LEVELS \\')
     lines.append('        ' + fmt_pwms(cooked[0]) + ', \\')
     lines.append('        ' + fmt_pwms(cooked[1]) + ', \\')
-    lines.append('        ' + fmt_pwms(cooked[2]) + ', \\')
-    lines.append('        ' + fmt_pwms(cooked[3]))
+    if phase > 1:
+        lines.append('        ' + fmt_pwms(cooked[2]) + ', \\')
+        lines.append('        ' + fmt_pwms(cooked[3]))
     lines.append('#define PWM2_LEVELS \\')
     lines.append('        ' + fmt_tops(low_vref_name, cooked[0]) + ', \\')
     lines.append('        ' + fmt_tops('V25',         cooked[1]) + ', \\')
-    lines.append('        ' + fmt_tops(low_vref_name, cooked[2]) + ', \\')
-    lines.append('        ' + fmt_tops('V25',         cooked[3]))
+    if phase > 1:
+        lines.append('        ' + fmt_tops(low_vref_name, cooked[2]) + ', \\')
+        lines.append('        ' + fmt_tops('V25',         cooked[3]))
 
     lines.append('#define MAX_1x7135           %3i' % b2)
     lines.append('#define HDR_ENABLE_LEVEL_MIN %3i' % (b2+1))

@@ -90,10 +90,10 @@ void set_level_udrf(uint8_t level) {
 
     if (! is_buck_currently_on) {
         // regulator is not on, enable regulator and add boot-up delay
-        DAC_LVL = 0; // initialize as 0
+        DAC_LVL = 0;  // initialize as 0
+        BCK_ENABLE_PORT |= (1 << BCK_ENABLE_PIN);  // turn on regulator and amplifier
         is_buck_currently_on = 1;
-        BCK_ENABLE_PORT |= (1 << BCK_ENABLE_PIN);   // turn on regulator and amplifier
-        delay_4ms(BCK_ON_DELAY/4);                  // boot-up delay
+        delay_4ms(BCK_ON_DELAY/4);  // boot-up delay
     }
 
     // set the DAC
