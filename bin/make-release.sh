@@ -56,9 +56,9 @@ done
 
 # add the .hex files
 if [ "." = "$FILTER" ]; then
-    rename -f 's|hex/anduril.(m\d+)|'"$RELDIR/hex/anduril.\$1.$REV"'.|;' hex/*.hex
+    rename -f 's|hex/anduril.(m\d+)\.|'"$RELDIR/hex/anduril.\$1.$REV"'.|;' hex/*.hex
 else
-    rename -f 's|hex/anduril.(m\d+)|'"$RELDIR/hex/anduril.\$1.$REV"'.|;' hex/*"$FILTER"*.hex
+    rename -f 's|hex/anduril.(m\d+)\.|'"$RELDIR/hex/anduril.\$1.$REV"'.|;' hex/*"$FILTER"*.hex
 fi
 
 # make a .zip file
