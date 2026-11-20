@@ -26,6 +26,8 @@ void sleep_until_eswitch_pressed()
     // make sure switch isn't currently pressed
     while (button_is_pressed()) {}
     empty_event_sequence();  // cancel pending input on suspend
+    // this shouldn't be set while asleep
+    nice_delay_interrupt = 0;
 
     PCINT_on();  // wake on e-switch event
 
