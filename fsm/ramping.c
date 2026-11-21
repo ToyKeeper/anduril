@@ -58,14 +58,16 @@ void set_level_aux_leds(uint8_t level) {
     {
         uint8_t lvl = (cfg.aux_while_on & 0b10) ? level : 0;
         #ifdef USE_SMOOTH_POVD
-            // don't draw if disabled
-            if ((cfg.aux_while_on & 0b10)
-                    // don't draw if currently aborting an animation
-                    && (! nice_delay_interrupt))
-            {
-                // active RGB LEDs (adjustable brightness)
-                uint8_t povd_level = calc_smooth_povd_brightness(lvl);
-                draw_smooth_povd(povd_level);
+            // don't draw if currently aborting an animation
+            if (! nice_delay_interrupt) {
+                // only draw if enabled
+                if (cfg.aux_while_on & 0b10) {
+                    // active RGB LEDs (adjustable brightness)
+                    uint8_t povd_level = calc_smooth_povd_brightness(lvl);
+                    draw_smooth_povd(povd_level);
+                }
+                // turn off aux RGB if it's on
+                else set_auxrgb_power(0);
             }
         #else
             // passive RGB LEDs (off/low/high only)
