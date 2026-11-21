@@ -87,13 +87,22 @@ void aw2016_set_auxrgb_power (uint8_t power) {
     // skip if delays are currently collapsed
     if (nice_delay_interrupt) return;
 
+    // remember last color, avoid updating if already correct
+    static uint8_t last_color = 0;
+
     if (aw2016_animation_running) {
         aw2016_init();
+        last_color = 255;
     }
 
     else if (aw2016_is_pwm_mode) {
         aw2016_disable_auxrgb_pwm();
+        last_color = 255;
     }
+
+    // skip if no change
+    if (power == last_color) return;
+    last_color = power;
 
     // add handling for sleep and wake if power = 0x00
     if (! power) {
