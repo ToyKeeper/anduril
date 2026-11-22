@@ -61,6 +61,11 @@ void aw2016_init () {
 }
 
 void aw2016_set_ramp_current (uint8_t row) {
+    // skip if no change
+    // (causes a glitch when changing aux brightness)
+    //if (row == aw2016_ramp_row) return;
+
+    // apply new values
     uint8_t current = aw2016_ramp_get(row, 0);
     uint8_t r_cal   = aw2016_ramp_get(row, 1);
     uint8_t g_cal   = aw2016_ramp_get(row, 2);
@@ -68,6 +73,9 @@ void aw2016_set_ramp_current (uint8_t row) {
     //uint8_t pwm     = aw2016_ramp_get(row, 4);
     aw2016_set_rgb_calibration(r_cal, g_cal, b_cal);
     aw2016_set_global_current(current);
+
+    // remember for later
+    // (is used in smooth POVD to set brightness only on first frame)
     aw2016_ramp_row = row;
 }
 
@@ -87,24 +95,15 @@ void aw2016_set_auxrgb_power (uint8_t power) {
     // skip if delays are currently collapsed
     if (nice_delay_interrupt) return;
 
-    // remember last color, avoid updating if already correct
-    static uint8_t last_color = 0;
-
     if (aw2016_animation_running) {
         aw2016_init();
-        last_color = 255;
     }
 
     else if (aw2016_is_pwm_mode) {
         aw2016_disable_auxrgb_pwm();
-        last_color = 255;
     }
 
-    // skip if no change
-    if (power == last_color) return;
-    last_color = power;
-
-    // add handling for sleep and wake if power = 0x00
+    // turn off and maybe go to sleep
     if (! power) {
         if (aw2016_is_awake) {
             // driver is awake but power is now 0; set power to 0; go to sleep
