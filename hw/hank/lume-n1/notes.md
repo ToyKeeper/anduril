@@ -49,6 +49,7 @@ The driver comes in several power levels:
 - 9A
 - 11A
 - 16A
+- 20A
 - 24A
 - 32A
 
@@ -151,6 +152,7 @@ each model:
   - 140 on 9A driver
   - 135 on 11A driver
   - 130 on 16A driver
+  - 125 on 20A driver
   - 120 on 24A driver
   - 110 on 32A driver
   - 100 on 60A driver
@@ -225,12 +227,13 @@ a lumen number.  It doesn't need to be very accurate; it just needs to have
 roughly the right spacing between power levels.
 
 ```py
->>> print('\n'.join(['%s A / %.0f lm' % (x, x * 3.6 * 80) for x in (6, 7.5, 9, 11, 16, 24, 32, 60.8)]))`
+>>> print('\n'.join(['%s A / %.0f lm' % (x, x * 3.6 * 80) for x in (6, 7.5, 9, 11, 16, 20, 24, 32, 60.8)]))
 6 A / 1728 lm
 7.5 A / 2160 lm
 9 A / 2592 lm
 11 A / 3168 lm
 16 A / 4608 lm
+20 A / 5760 lm
 24 A / 6912 lm
 32 A / 9216 lm
 60.8 A / 17510 lm
@@ -245,6 +248,7 @@ seems to assume... then the rest can be calculated from that:
 - 9A: 370/2500
 - 11A: 452/2500
 - 16A: 658/2500
+- 20A: 822/2500
 - 24A: 986/2500
 - 32A: 1316/2500
 - 60.8A: 2500/2500 (don't do this, it's likely to cause damage)
@@ -264,7 +268,7 @@ that only happens at 25A and above, so most builds have no need for this.
 
 ### Ramp flavors
 
-From there, just repeat 7 times... once for each turbo power level, with
+From there, just repeat 8 times... once for each turbo power level, with
 parameters plugged in to match each one.
 
 

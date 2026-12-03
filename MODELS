@@ -1,4 +1,4 @@
-Models: 100
+Models: 101
 
 Model     MCU         Name
 -----     ---         ----
@@ -32,6 +32,7 @@ Model     MCU         Name
 0204      avr32dd20   hank-lume-n1-9A
 0205      avr32dd20   hank-lume-n1-7A5
 0206      avr32dd20   hank-lume-n1-6A
+0207      avr32dd20   hank-lume-n1-20A
 0211      attiny1634  hank-noctigon-kr4
 0212      attiny1634  hank-noctigon-kr4-nofet
 0213      attiny1634  hank-noctigon-kr4-219
