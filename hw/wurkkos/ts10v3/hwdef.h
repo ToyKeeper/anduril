@@ -35,26 +35,34 @@ enum channel_modes_e {
 #define CHANNEL_MODES_ENABLED 0b0000000000000001
 
 
-#define PWM_BITS      16        // dynamic 16-bit, but never goes over 255
-#define PWM_GET       PWM_GET8
-#define PWM_DATATYPE  uint16_t  // is used for PWM_TOPS (which goes way over 255)
-#define PWM_DATATYPE2 uint16_t  // only needs 32-bit if ramp values go over 255
-#define PWM1_DATATYPE uint8_t   // regulator ramp
-#define PWM2_DATATYPE uint16_t  // TOPs
+#define PWM_BITS      16        // 0 to 32640 (0 to 255 PWM + 0 to 127 DSM) at constant kHz
+#define PWM_GET       PWM_GET16
+#define PWM_DATATYPE  uint16_t
+#define PWM_DATATYPE2 uint32_t  // only needs 32-bit if ramp values go over 255
+#define PWM1_DATATYPE uint16_t  // 15-bit PWM+DSM ramp
 
-// PWM parameters of both channels are tied together because they share a counter
-#define PWM_TOP TCA0.SINGLE.PERBUF   // holds the TOP value for for variable-resolution PWM
-#define PWM_TOP_INIT  255    // highest value used in top half of ramp
-// not necessary when double-buffered "BUF" registers are used
-#define PWM_CNT TCA0.SINGLE.CNT   // for resetting phase after each TOP adjustment
+#define PWM_TOP  TCA0.SINGLE.PERBUF  // holds the TOP value for for variable-resolution PWM
+#define PWM_TOP_INIT  255
+#define PWM_CNT  TCA0.SINGLE.CNT  // for checking / resetting phase
+// (max is (255 << 7), because it's 8-bit PWM plus 7 bits of DSM)
+#define DSM_TOP       (255<<7) // 15-bit resolution leaves 1 bit for carry
 
-// regulator channel
+// timer interrupt for DSM
+#define DSM_vect     TCA0_OVF_vect
+#define DSM_INTCTRL  TCA0.SINGLE.INTCTRL
+#define DSM_INTFLAGS TCA0.SINGLE.INTFLAGS
+#define DSM_OVF_bm   TCA_SINGLE_OVF_bm
+
+#define DELAY_FACTOR 92  // less time in delay() because more time spent in interrupts
+
+// regulated channel
+uint16_t ch1_dsm_lvl;
+uint8_t ch1_pwm, ch1_dsm;
 #define CH1_PIN  PB0
 #define CH1_PWM  TCA0.SINGLE.CMP0BUF  // CMP0 is the output compare register for PB0
 
-// Buck regulator enable
-#define BCK_ENABLE_PIN   PIN2_bp
-#define BCK_ENABLE_PORT  PORTB_OUT
+#define CH1_ENABLE_PIN   PIN2_bp
+#define CH1_ENABLE_PORT  PORTB_OUT
 
 // e-switch
 #define SWITCH_PIN      PIN5_bp
@@ -66,7 +74,7 @@ enum channel_modes_e {
 // Voltage divider battLVL
 #define USE_VOLTAGE_DIVIDER       // use a dedicated pin, not VCC, because VCC input is regulated
 #define ADMUX_VOLTAGE_DIVIDER  ADC_MUXPOS_AIN1_gc  // which ADC channel to read
-
+// don't use the default VDD converter
 #undef voltage_raw2cooked
 #define voltage_raw2cooked  mcu_vdivider_raw2cooked
 #undef voltage_raw2cooked16
@@ -76,7 +84,7 @@ enum channel_modes_e {
 #undef VOLTAGE_SLOPE
 #undef VOLTAGE_OFFSET
 #define VOLTAGE_SLOPE   1092  // default = 1024, higher = lower voltage
-#define VOLTAGE_OFFSET  0     // add 0.00 V
+#define VOLTAGE_OFFSET  0     // cV
 
 // this light has RGB aux LEDs
 #define USE_AUXRGB_LEDS
@@ -101,9 +109,9 @@ inline void hwdef_setup() {
                | PIN2_bm  // Buck enable
                ;
     // RGB aux LEDs
-    VPORTC.DIR = PIN1_bm
-               | PIN2_bm
-               | PIN3_bm;
+    VPORTC.DIR = PIN1_bm   // aux B
+               | PIN2_bm   // aux G
+               | PIN3_bm;  // aux R
 
     // enable pullups on the unused pins to reduce power
     PORTA.PIN0CTRL = PORT_PULLUPEN_bm;
