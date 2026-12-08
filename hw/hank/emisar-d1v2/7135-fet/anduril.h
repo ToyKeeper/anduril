@@ -12,6 +12,7 @@
 // (early short run had no button LEDs at all, later run uses linear+FET instead,
 //  so it's unlikely that anyone needs this, but it doesn't hurt anything)
 #define USE_AUXRGB_LEDS_WHILE_ON  25
+#undef DEFAULT_AUX_WHILE_ON
 #define DEFAULT_AUX_WHILE_ON  0b11  // light all aux LEDs while main LEDs are on
 
 // safe limit ~50% power

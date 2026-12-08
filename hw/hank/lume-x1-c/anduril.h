@@ -103,8 +103,6 @@
 #define USE_AUX_THRESHOLD_CONFIG
 #define USE_SMOOTH_POVD
 #define USE_AUXRGB_LEDS_WHILE_ON  25
-// don't light up front aux while on, by default
-#define DEFAULT_AUX_WHILE_ON  0b01
 
 // show each channel while it scroll by in the menu
 #define USE_CONFIG_COLORS

@@ -69,6 +69,9 @@
 
 // the button has RGB
 #define USE_AUXRGB_LEDS_WHILE_ON  10
+// aux is button only, so enable it while main LEDs are on
+#undef DEFAULT_AUX_WHILE_ON
+#define DEFAULT_AUX_WHILE_ON  0b11
 
 
 // the power regulator is a bit slow, so push it harder for a quick response from off

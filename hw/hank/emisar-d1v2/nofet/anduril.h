@@ -10,6 +10,7 @@
 // some models use a simple button LED, others use RGB
 // the aux LEDs are in the button, so use them while main LEDs are on
 #define USE_AUXRGB_LEDS_WHILE_ON  25
+#undef DEFAULT_AUX_WHILE_ON
 #define DEFAULT_AUX_WHILE_ON  0b11  // light all aux LEDs while main LEDs are on
 
 // safe limit: same as regular ramp

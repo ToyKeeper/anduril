@@ -30,6 +30,10 @@
 // half a second per color in rainbow mode
 //#define RGB_RAINBOW_SPEED 0x03
 
+// assume RGB aux is front-facing by default,
+// and don't light up RGB while main LEDs are on
+#define DEFAULT_AUX_WHILE_ON  0b01
+
 // Allow 3C (or 6C) in Simple UI (toggle smooth or stepped ramping)
 #define USE_SIMPLE_UI_RAMPING_TOGGLE
 

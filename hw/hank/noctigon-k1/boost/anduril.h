@@ -71,6 +71,9 @@
 #define USE_AUX_THRESHOLD_CONFIG
 // RGB button
 #define USE_AUXRGB_LEDS_WHILE_ON  25
+// aux is button only, so enable it while main LEDs are on
+#undef DEFAULT_AUX_WHILE_ON
+#define DEFAULT_AUX_WHILE_ON  0b11
 
 // show each channel while it scroll by in the menu
 #define USE_CONFIG_COLORS
