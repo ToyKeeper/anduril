@@ -95,7 +95,8 @@ typedef enum {
     aux_num_modes_e
 } aux_modes_t;
 typedef enum {
-    aux_rgb_red_e = 0,
+    aux_rgb_black_e = 0,
+    aux_rgb_red_e,
     aux_rgb_yellow_e,
     aux_rgb_green_e,
     aux_rgb_cyan_e,
