@@ -102,7 +102,6 @@ uint8_t push_event(uint8_t ev_type) {  // only for use by PCINT_inner()
 
 
 // explicitly interrupt these "nice" delays
-volatile uint8_t nice_delay_interrupt = 0;
 inline void interrupt_nice_delays() { nice_delay_interrupt = 1; }
 
 // like delay_ms, except it aborts on state change
