@@ -1,8 +1,7 @@
 # ChangeLog
 
-Items should be sorted roughly in order of most to least important, with 
-model-specific changes at the bottom.  Most items should use one of these 
-formats:
+Items should be sorted roughly in order of most to least important.  Most
+items should use one of these formats:
 
   - Breaking change:
   - Added
@@ -12,7 +11,79 @@ formats:
   - Documented
   - &brand-model: Hardware-specific change (NNNN, NNNN, ...)
 
-# Next
+# 2026-12-11
+
+A couple new lights added, some older lights improved, easier process for
+finding the right .hex files, some minor bugs fixed, and an option to light
+up only the button (no RGB front aux) during standby.
+
+General:
+
+  - Added "black" as a RGB aux standby color, so people can have only the
+    single-color button LEDs on during standby if desired.
+    Just hold `Off -> 7H` until the RGB LEDs turn off.
+
+  - Added model number to .hex filenames, to match the version string.
+    No more need to look in the MODELS file to get the .hex name.
+
+  - Added ability to compile by model name, like `make 0162`.
+
+  - Fixed manual memory with a timer of zero.  Now reverts to the saved
+    brightness level as soon as the light begins turning off, instead of
+    waiting until the shut-off animations are finished.
+
+  - Changed blink behavior when hitting the ceiling level: Only blinks on the
+    way up now, not on the way down.  (no longer blinks at ceiling when
+    ramping down from turbo)
+
+  - Improved how multi-stage DAC ramps and hybrid ramps are calculated, to
+    make it easier and less fiddly.  Details in `hw/hank/lume-n1/notes.md`.
+
+New lights:
+
+  - Added &hank-lume-n1 with several varieties for different maximum power
+    levels.  The highest buck regulated level is 6A in all cases, but that
+    occurs at different parts of the ramp per model, to make room for the
+    linear "fusion" part of the ramp:
+    - 6A model: 150/150 = 6A
+    - 7.5A: 145 = 6A
+    - 9A: 140 = 6A
+    - 11A: 135 = 6A
+    - 16A: 130 = 6A
+    - 20A: 125 = 6A
+    - 24A: 120 = 6A
+    - 32A: 110 = 6A
+    In all cases, levels 1 to 50 are the same, for consistent low/med modes.
+    Only the part from 51 to 150 changes per model.
+
+  - Added &wurkkos-ts10v3.  This version reduces moon to about 0.1 lm, but
+    moon is unstable and flickery because it is below the hardware's intended
+    operating range.  Also fixes some things which were broken in the factory
+    firmware, like party strobe didn't work at all.  And brings the TS10 v3
+    up to date with the latest Anduril features.
+    Warning: Make sure you have production hardware before flashing, with the
+    pads in "+ - R" order.  Pre-production models need a special adapter to
+    change the pin order.
+
+Hardware-specific changes:
+
+  - All Hank lights now default to RGB off while main LEDs are on, except on
+    models (K1 + D1/D1K) which never have front aux.  If the user has a RGB
+    button, it must be enabled manually in `Batt Check -> 7H -> Option 5 ->
+    value 2 or 3`.  Everyone else no longer needs to disable it.
+
+  - Fixed several quirks with aw2016 aux RGB chip.
+
+  - Fixed turbo power levels on &hank-lume-x1 and &hank-lume-x1-c models, to
+    make them consistent with loneoceans' original turbo values.
+
+  - Reduced ROM size for attiny85 3-gear ramp tables, so they can fit more
+    other features now.  Affects &emisar-d18, &emisar-d18-219,
+    &fireflies-rot66, &fireflies-rot66-219, &fireflies-rot66g2,
+    &lumintop-fw3a, &lumintop-fw3a-219, &lumintop-fw3a-nofet,
+    &mateminco-mf01-mini.  Tested on mf01-mini and rot66g2, since they're the
+    easiest to reflash.
+
 
 # 2026-10-26
 
