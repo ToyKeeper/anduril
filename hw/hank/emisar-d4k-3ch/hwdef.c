@@ -240,10 +240,18 @@ void calc_auto_3ch_blend(
 
     // tint goes from 0 (red) to 127 (warm white) to 255 (cool white)
     uint8_t mytint;
+    #ifdef USE_AUTO_TINT_CEILING
+    mytint = auto_tint_position(level);
+    #else
     mytint = 255 * (uint16_t)(level+1) / RAMP_SIZE;
+    #endif
 
     uint8_t falling=0, rising=0;
+    #ifdef USE_AUTO_TINT_CEILING
+    if (mytint < 128)
+    #else
     if (level < (RAMP_SIZE/2))
+    #endif
         falling = 255 - triangle_wave(mytint);
     else
         rising = 255 - triangle_wave(mytint);
