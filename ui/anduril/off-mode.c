@@ -20,6 +20,15 @@ uint8_t off_state(Event event, uint16_t arg) {
     if (event == EV_enter_state) {
         // turn off
         off_state_set_level(0);
+        #if defined(USE_MANUAL_MEMORY)  // && (ROM_SIZE > 10000)
+            // if user's mem timer is zero,
+            // reset to manual memory level before smooth POVD starts
+            if (cfg.manual_memory
+                #ifdef USE_MANUAL_MEMORY_TIMER
+                    && (! cfg.manual_memory_timer)
+                #endif
+            ) { manual_memory_restore(); }
+        #endif
         #ifdef USE_SMOOTH_STEPS
             // don't go to sleep while animating
             arg |= smooth_steps_in_progress;
@@ -46,6 +55,7 @@ uint8_t off_state(Event event, uint16_t arg) {
         #ifdef USE_SUNSET_TIMER
         sunset_timer = 0;  // needs a reset in case previous timer was aborted
         #endif
+
         // sleep while off  (lower power use)
         // (unless delay requested; give the ADC some time to catch up)
         if (! arg) { go_to_standby = 1; }
@@ -59,7 +69,7 @@ uint8_t off_state(Event event, uint16_t arg) {
             #ifdef USE_SMOOTH_STEPS
                 && (! smooth_steps_in_progress)
             #endif
-            ) {
+        ) {
             go_to_standby = 1;
             #if defined(USE_AUXRGB_LEDS)
             // redundant, sleep tick does the same thing
@@ -143,13 +153,6 @@ uint8_t off_state(Event event, uint16_t arg) {
     #if (B_TIMING_ON != B_TIMEOUT_T)
     // 1 click (before timeout): go to memorized level, but allow abort for double click
     else if (event == EV_click1_release) {
-        #if defined(USE_MANUAL_MEMORY) && !defined(USE_MANUAL_MEMORY_TIMER)
-            // this clause probably isn't used by any configs any more
-            // but is included just in case someone configures it this way
-            if (cfg.manual_memory) {
-                manual_memory_restore();
-            }
-        #endif
         off_state_set_level(nearest_level(memorized_level));
         return EVENT_HANDLED;
     }
