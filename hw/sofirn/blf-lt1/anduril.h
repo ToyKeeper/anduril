@@ -24,6 +24,7 @@
 #undef USE_DYNAMIC_UNDERCLOCKING  // makes huge bumps in the ramp
 
 #define USE_SMOOTH_STEPS
+//#define USE_SMOOTH_BEACON
 //#define USE_SET_LEVEL_GRADUALLY
 
 // override default ramp style
@@ -77,15 +78,9 @@
 #define CANDLE_AMPLITUDE 40
 
 // don't blink while ramping
-#ifdef BLINK_AT_RAMP_FLOOR
 #undef BLINK_AT_RAMP_FLOOR
-#endif
-#ifdef BLINK_AT_RAMP_MIDDLE
 #undef BLINK_AT_RAMP_MIDDLE
-#endif
-#ifdef BLINK_AT_RAMP_CEIL
 //#undef BLINK_AT_RAMP_CEIL
-#endif
 
 // too big, turn off extra features
 //#undef USE_STEPPED_TINT_RAMPING
@@ -95,7 +90,7 @@
 //#undef USE_SIMPLE_UI
 //#undef USE_BEACON_MODE
 //#undef USE_RAMP_SPEED_CONFIG
-//#undef USE_RAMP_AFTER_MOON_CONFIG
+#undef USE_RAMP_AFTER_MOON_CONFIG
 #undef USE_2C_STYLE_CONFIG
 //#undef USE_VOLTAGE_CORRECTION
 //#undef USE_CHANNEL_PER_STROBE
