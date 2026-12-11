@@ -35,6 +35,7 @@ A few things are needed to flash firmware:
 
   - A firmware ".hex" file.  Here's
     [how to find the right .hex file](docs/which-hex-file.md).
+    The model number is also included in the filename.
 
   - A flashing adapter.  The type of adapter depends on which MCU chip your
     light uses.  It may be an UPDI 3-pin adapter (attiny1616 and newer) or an
@@ -59,6 +60,88 @@ One particularly useful guide is at https://anduril.click/ .
 More info about installing flashing programs is below, in
 [Flashing Programs](#flashing-programs).
 
+### Quick Start: Compiling and Flashing from a Debian Linux PC
+
+The steps here should be similar for a Linux container in Windows, using WSL.
+
+First, set up the tools you'll need for flashing, and get the source code:
+
+```sh
+~/src/> sudo apt install avrdude git wget unzip bash
+...
+
+~/src/> git clone https://github.com/ToyKeeper/anduril
+Cloning into 'anduril'...
+
+~/src/> cd anduril
+```
+
+If you want to compile new .hex files, you'll need extra steps:
+
+```sh
+~/src/anduril/> sudo apt install gcc-avr avr-libc binutils-avr make
+...
+
+~/src/anduril/> make dfp
+...
+```
+
+Now the initial setup is complete.
+
+Next, try Version Check mode on a flashlight to get the model number.  Write
+down the numbers it blinks out.  You'll need this to figure out which model
+to compile, or which .hex file to flash.  It should look something like
+`0284.2026-12-11`, which is a model number and a release date.
+
+Then "make" that model number if you want to build your own .hex file:
+
+```sh
+~/src/anduril/> make 0284
+===== anduril 0284.2026-12-11 : hank-lume-x1-c-32w =====
+  Device: avr32dd20
+  Program:   15232 bytes (46.5% Full)
+  Data:        258 bytes (6.3% Full)
+  # 47fa738746becbb8bea8841a4867ecc2
+  > hex/anduril.m0284.hank-lume-x1-c-32w.hex
+===== 1 builds succeeded, 0 failed =====
+```
+
+Note the "Device: avr32dd20" part.  That device name determines which flashing
+script to use.  You can also find this info in the `MODELS` file.
+
+Finally, plug in the flashing tool and hold the pogo pins against the flashing
+pads and run something like this:
+
+```sh
+~/src/anduril/> ./bin/flash-avr32dd20.sh hex/anduril.m0284.hank-lume-x1-c-32w.hex
+Flashing avr32dd20 MCU on port /dev/ttyUSB2: ...
+```
+
+It helps to get the command ready first, then hold the adapter in place, so
+you only need to press "Enter".  It may also help to use reading glasses or
+a magnifying glass, since the pins and pads are small.
+
+If you're using an official release instead of compiling your own, give it
+the path to the .hex file in that release.  I put them in "releases/" and
+unzip them there.  For example:
+
+```sh
+~/src/anduril/> mkdir releases
+~/src/anduril/> cd releases
+~/src/anduril/releases/> wget 'https://github.com/ToyKeeper/anduril/releases/download/r2026-12-11/anduril.r2026-12-11.zip'
+...
+~/src/anduril/releases/> unzip anduril.r2026-12-11.zip
+...
+~/src/anduril/releases/> cd ..
+~/src/anduril/>
+```
+
+Then the flashing command would be something like...
+
+```sh
+~/src/anduril/> ./bin/flash-avr32dd20.sh releases/anduril.r2026-12-11/hex/anduril.m0284.r2026-12-11.hank-lume-x1-c-32w.hex
+```
+
 
 ## Compiling
 
@@ -73,11 +156,11 @@ convenient.
 
 ### Prerequisites:
 
-- AVR toolchain packages:  
-  `sudo apt install gcc-avr avr-libc binutils-avr`
+- Packages needed for flashing:  
+  `sudo apt install avrdude git wget unzip bash`
 
-- Other misc packages:  
-  `sudo apt install git wget unzip bash`
+- Packages needed for compiling:  
+  `sudo apt install gcc-avr avr-libc binutils-avr make`
 
 - Atmel DFPs (Device Family Packs).  A small script is included to
   download and install these for you:  
@@ -87,15 +170,15 @@ convenient.
 
 Use the `make` script included in this repo.  Run `./make --help` for details
 about how to use it.  In most cases though, you should be able to just run
-`./make` by itself to compile all available build targets.  Or give it a search
-term to limit builds to only a few, like `./make hank boost` to build all
-firmwares for Hanklights with optional boost drivers.
+`make` or `./make` by itself to compile all available build targets.  Or give
+it a search term to limit builds to only a few, like `./make hank boost` to
+build all firmwares for Hanklights with optional boost drivers.
 
 The compiled firmware goes into the `hex/` directory, ready to be used by any
 firmware flashing program.
 
 
-## Customizing Settings Per User
+## Customizing Settings Per User (not implemented yet)
 
 The build can be [customized per user](docs/per-user-config.md) by placing
 overrides into the `users/myname/` directory and letting the build script know
