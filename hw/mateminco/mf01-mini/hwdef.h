@@ -27,15 +27,13 @@ enum channel_modes_e {
 #define CHANNEL_MODES_ENABLED  0b00000001
 
 
-#define PWM_CHANNELS 3  // old, remove this
-
 #define PWM_BITS      8       // attiny85 only supports up to 8 bits
 #define PWM_GET       PWM_GET8
 #define PWM_DATATYPE  uint8_t
 #define PWM_DATATYPE2 uint16_t
 #define PWM1_DATATYPE uint8_t   // 1x7135 ramp
-#define PWM2_DATATYPE uint8_t   // 7x7135 ramp
-#define PWM3_DATATYPE uint8_t   // DD FET ramp
+//#define PWM2_DATATYPE uint8_t   // 7x7135 ramp
+//#define PWM3_DATATYPE uint8_t   // DD FET ramp
 
 #define PWM_TOP_INIT  255    // highest value used in top half of ramp
 
@@ -79,16 +77,21 @@ inline void hwdef_setup() {
     // configure PWM channels
     DDRB = (1 << CH1_PIN)
          | (1 << CH2_PIN)
-         | (1 << CH3_PIN);
+         #ifdef CH3_PIN
+         | (1 << CH3_PIN)
+         #endif
+         ;
 
     // configure PWM channels
     TCCR0B = 0x01; // pre-scaler for timer (1 => 1, 2 => 8, 3 => 64...)
     TCCR0A = PHASE;
 
     // Second PWM counter is ... weird
+    #ifdef CH3_PIN
     TCCR1 = _BV (CS10);
     GTCCR = _BV (COM1B1) | _BV (PWM1B);
     OCR1C = PWM_TOP_INIT;  // Set ceiling value to maximum
+    #endif
 
     // configure e-switch
     PORTB = (1 << SWITCH_PIN);  // e-switch is the only input
