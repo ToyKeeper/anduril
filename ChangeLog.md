@@ -85,6 +85,16 @@ Hardware-specific changes:
     easiest to reflash.
 
 
+  - Added USE_AUTO_TINT_CEILING (off by default).  When enabled, auto tint
+    goes from the ramp floor to the ramp ceiling instead of across the whole
+    ramp, and holds its tint above the ceiling, so going to turbo doesn't
+    change the tint.  It follows whichever ramp is active, and any floor or
+    ceiling changes in ramp config.  AUTO_TINT_BOOST optionally adds power
+    toward the ceiling.  Supported on &hank-emisar-2ch,
+    &hank-noctigon-kr4-2ch, &hank-noctigon-m44, &hank-emisar-d4k-3ch,
+    &sofirn-blf-lt1, &sofirn-blf-lt1-t1616, &sofirn-lt1s-pro.
+    (0135, 0215, 0143, 0151, 0621, 0622, 0623)
+
 # 2026-10-26
 
 Mostly just new models, and hardware-specific fixes.  Also some internal

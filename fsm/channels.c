@@ -92,6 +92,60 @@ void calc_2ch_blend(
 #endif  // ifdef USE_CALC_2CH_BLEND
 
 
+#ifdef USE_AUTO_TINT_CEILING
+// floor and ceiling of whichever ramp is active
+void auto_tint_limits(uint8_t *lo, uint8_t *hi) {
+    #ifdef USE_RAMP_CONFIG
+        uint8_t which = cfg.ramp_style;
+        #ifdef USE_SIMPLE_UI
+        if (cfg.simple_ui_active) which = 2;
+        #endif
+        *lo = cfg.ramp_floors[which];
+        *hi = cfg.ramp_ceils[which];
+    #else
+        *lo = RAMP_SMOOTH_FLOOR;
+        *hi = RAMP_SMOOTH_CEIL;
+    #endif
+}
+
+// auto tint position from the ramp floor (0) to the ramp ceiling (255)
+// level : 0-based, like the set_level_*() functions get
+uint8_t auto_tint_position(uint8_t level) {
+    uint8_t lo, hi;
+    auto_tint_limits(&lo, &hi);
+    uint8_t lvl = level + 1;
+
+    if (lvl <= lo) return 0;
+    if ((lvl >= hi) || (hi <= lo)) return 255;
+    return 255 * (uint16_t)(lvl - lo) / (hi - lo);
+}
+
+// optional extra power toward the ceiling, in 1/64ths
+// (fades out above the ceiling, so turbo stays at 100% of one channel)
+#ifndef AUTO_TINT_BOOST
+#define AUTO_TINT_BOOST 0
+#endif
+
+PWM_DATATYPE auto_tint_boost(PWM_DATATYPE brightness, PWM_DATATYPE top,
+                             uint8_t level, uint8_t position) {
+    #if AUTO_TINT_BOOST > 0
+    uint8_t lo, hi;
+    auto_tint_limits(&lo, &hi);
+    uint8_t lvl = level + 1;
+    PWM_DATATYPE2 extra = (PWM_DATATYPE2)brightness * AUTO_TINT_BOOST / 64
+                        * position / 255;
+    if ((lvl > hi) && (hi < RAMP_SIZE))
+        extra = extra * (RAMP_SIZE - lvl) / (RAMP_SIZE - hi);
+    extra += brightness;
+    if (extra > top) extra = top;
+    return extra;
+    #else
+    return brightness;
+    #endif
+}
+#endif  // ifdef USE_AUTO_TINT_CEILING
+
+
 #ifdef USE_HSV2RGB
 RGB_t hsv2rgb(uint8_t h, uint8_t s, rgb_uint_t v) {
     RGB_t color;
