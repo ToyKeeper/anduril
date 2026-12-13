@@ -50,10 +50,16 @@ esac
 # Do the actual flashing
 echo "Flashing $MCUTYPE MCU on port $TTYUSB: $HEX"
 
+function run() {
+    # print and run a command
+    echo ">>> $@"
+    $@
+}
+
 case "$FLASHPROG" in
 
     avrdude)
-        avrdude \
+        run avrdude \
             -c "$PROTO" \
             -p "$MCUTYPE" \
             $TTYARGS \
@@ -62,7 +68,7 @@ case "$FLASHPROG" in
         ;;
 
     pymcuprog)
-        pymcuprog write \
+        run pymcuprog write \
             --erase \
             --verify \
             --timing \
