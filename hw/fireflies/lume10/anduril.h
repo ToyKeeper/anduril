@@ -111,6 +111,9 @@
 #define PARTY_STROBE_ONTIME 1  // slow down party strobe
 #define STROBE_OFF_LEVEL 1  // keep the regulator chip on between pulses
 
+#define BLINK_ONCE_TIME   16
+#define BLINK_BRIGHTNESS  (MAX_LEVEL/5)
+
 // smoother candle mode with bigger oscillations
 #define CANDLE_AMPLITUDE 30  // default 25
 
