@@ -62,6 +62,14 @@ ISR(ADC_vect) {
         // lowpass the value
         //s = adc_smooth[channel];  // easier to read
         uint16_t *v = adc_smooth + channel;  // compiles smaller
+        // seed the smoothed value from the first real sample of each channel;
+        // otherwise the 1-count-per-sample slew below starts from a stale or
+        // zero value and takes a long time to reach the real reading
+        static uint8_t seeded = 0;
+        if (! (seeded & (1 << channel))) {
+            seeded |= (1 << channel);
+            *v = m;
+        }
         s = *v;
         if (m > s) { s++; }
         if (m < s) { s--; }
