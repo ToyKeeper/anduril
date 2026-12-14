@@ -27,16 +27,13 @@ uint8_t off_state(Event event, uint16_t arg) {
                 #ifdef USE_MANUAL_MEMORY_TIMER
                     && (! cfg.manual_memory_timer)
                 #endif
-            ) {
-                #if defined(USE_SMOOTH_STEPS) && (NUM_CHANNEL_MODES > 1)
-                    // the restore changes channel_mode; a fade-out still running
-                    // would continue on the new channel's LEDs (a flash),
-                    // so turn the current channel off first
-                    if (cfg.manual_memory_channel_mode != channel_mode)
-                        set_level(0);
+                #if NUM_CHANNEL_MODES > 1
+                    // a restore that changes channel_mode would send the rest of
+                    // the fade-out to the other channel's LEDs; leave that case
+                    // to the sleep tick, which restores after fade and POVD
+                    && (cfg.manual_memory_channel_mode == channel_mode)
                 #endif
-                manual_memory_restore();
-            }
+            ) { manual_memory_restore(); }
         #endif
         #ifdef USE_SMOOTH_STEPS
             // don't go to sleep while animating
