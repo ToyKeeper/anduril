@@ -63,7 +63,11 @@ void calc_auto_3ch_blend(
 
     // tint goes from 0 (red) to 127 (warm white) to 255 (cool white)
     uint8_t mytint;
+    #ifdef USE_AUTO_TINT_CEILING
+    mytint = auto_tint_position(level);
+    #else
     mytint = 255 * (uint16_t)level / RAMP_SIZE;
+    #endif
 
     // red is high at 0, low at 255 (linear)
     *a = (((PWM_DATATYPE2)(255 - mytint)
@@ -117,7 +121,12 @@ void set_level_auto_2ch_blend(uint8_t level) {
     PWM_DATATYPE warm_PWM, cool_PWM;
     PWM_DATATYPE brightness = PWM_GET(pwm1_levels, level);
     PWM_DATATYPE top        = PWM_GET(pwm_tops, level);
+    #ifdef USE_AUTO_TINT_CEILING
+    uint8_t blend           = auto_tint_position(level);
+    brightness = auto_tint_boost(brightness, top, level, blend);
+    #else
     uint8_t blend           = 255 * (uint16_t)level / RAMP_SIZE;
+    #endif
 
     calc_2ch_blend(&warm_PWM, &cool_PWM, brightness, top, blend);
 
@@ -205,7 +214,12 @@ bool gradual_tick_auto_2ch_blend(uint8_t gt) {
     PWM_DATATYPE warm_PWM, cool_PWM;
     PWM_DATATYPE brightness = PWM_GET(pwm1_levels, gt);
     PWM_DATATYPE top        = PWM_GET(pwm_tops, gt);
+    #ifdef USE_AUTO_TINT_CEILING
+    uint8_t blend           = auto_tint_position(gt);
+    brightness = auto_tint_boost(brightness, top, gt, blend);
+    #else
     uint8_t blend           = 255 * (uint16_t)gt / RAMP_SIZE;
+    #endif
 
     calc_2ch_blend(&warm_PWM, &cool_PWM, brightness, top, blend);
 

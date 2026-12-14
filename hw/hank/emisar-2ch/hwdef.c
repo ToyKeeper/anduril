@@ -128,7 +128,12 @@ void set_level_auto(uint8_t level) {
     PWM_DATATYPE ch1_pwm, ch2_pwm;
     PWM_DATATYPE brightness = PWM_GET(pwm1_levels, level);
     PWM_DATATYPE top        = PWM_GET(pwm_tops, level);
+    #ifdef USE_AUTO_TINT_CEILING
+    uint8_t blend           = auto_tint_position(level);
+    brightness = auto_tint_boost(brightness, top, level, blend);
+    #else
     uint8_t blend           = 255 * (uint16_t)level / RAMP_SIZE;
+    #endif
     if (cfg.channel_mode_args[channel_mode] & 0b01000000)
         blend = 255 - blend;
 
@@ -181,7 +186,12 @@ bool gradual_tick_auto(uint8_t gt) {
     PWM_DATATYPE ch1_pwm, ch2_pwm;
     PWM_DATATYPE brightness = PWM_GET(pwm1_levels, gt);
     PWM_DATATYPE top        = PWM_GET(pwm_tops, gt);
+    #ifdef USE_AUTO_TINT_CEILING
+    uint8_t blend           = auto_tint_position(gt);
+    brightness = auto_tint_boost(brightness, top, gt, blend);
+    #else
     uint8_t blend           = 255 * (uint16_t)gt / RAMP_SIZE;
+    #endif
     if (cfg.channel_mode_args[channel_mode] & 0b01000000)
         blend = 255 - blend;
 

@@ -177,7 +177,12 @@ void blend_helper(PWM_DATATYPE *warm, PWM_DATATYPE *cool, uint8_t level) {
     PWM_DATATYPE brightness = PWM_GET(pwm1_levels, level);
     uint8_t blend;
     if (channel_mode == CM_AUTO) {
+        #ifdef USE_AUTO_TINT_CEILING
+        blend = auto_tint_position(level);
+        brightness = auto_tint_boost(brightness, DSM_TOP, level, blend);
+        #else
         blend = 255 * (uint16_t)level / RAMP_SIZE;
+        #endif
         if (cfg.channel_mode_args[channel_mode] & 0b01000000)
             blend = 255 - blend;
     } else {

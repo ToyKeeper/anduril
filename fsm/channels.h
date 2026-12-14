@@ -95,6 +95,12 @@ void calc_2ch_blend(
     uint8_t blend);
 #endif
 
+#ifdef USE_AUTO_TINT_CEILING
+uint8_t auto_tint_position(uint8_t level);
+PWM_DATATYPE auto_tint_boost(PWM_DATATYPE brightness, PWM_DATATYPE top,
+                             uint8_t level, uint8_t position);
+#endif
+
 #ifdef USE_HSV2RGB
 #if (8==RGB_BITS)
 #define RGB_t  RGB8_t
