@@ -57,7 +57,6 @@ void set_level_zero() {
         // prevent post-off flash
         IN_NFET_ENABLE_PORT |= (1 << IN_NFET_ENABLE_PIN);
         nfet_delay();
-        IN_NFET_ENABLE_PORT &= ~(1 << IN_NFET_ENABLE_PIN);
     }
 
     // turn off boost last
@@ -65,6 +64,13 @@ void set_level_zero() {
 
     // turn off PWM for aux RGB
     disable_auxrgb_pwm();
+
+    if (actual_level) {
+        // prevent post-off flash
+        nfet_delay();
+        IN_NFET_ENABLE_PORT &= ~(1 << IN_NFET_ENABLE_PIN);
+    }
+
 }
 
 // single set of LEDs with 1 regulated power channel
